@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spellframe</title>
+<meta name="description" content="Four-player Commander for people at Epic. Download the game and join a table.">
+<link rel="icon" type="image/svg+xml" href="assets/spellframe-icon.svg">
+<style>
+/* Spellframe download page. The look is the game's own "Table" (Design/UI/UI Design System.md):
+   a lamp-lit wooden table seen from above, dark plates with a brass line, one red for action, gold trim, ivory paper. */
+
+@font-face { font-family: "Big Shoulders Display"; src: url("assets/fonts/BigShouldersDisplay-VariableFont_wght.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("assets/fonts/AlegreyaSans-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("assets/fonts/AlegreyaSans-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("assets/fonts/AlegreyaSans-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Charis SIL"; src: url("assets/fonts/CharisSIL-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/BarlowCondensed-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/BarlowCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  /* The table (from the scene tokens) */
+  --wood: #3E2516;
+  --seam: #1A0F09;
+  --shade: #060302;            /* ink-1000: where the lamp doesn't reach */
+  --lamp: 255, 200, 138;       /* #FFC88A, the lamp's light, as rgb for the pools */
+  --mat: #151B36;              /* the playmat, center */
+  --mat-edge: #0C0F1F;         /* the playmat, edge */
+  /* Surfaces and lines */
+  --plate: rgba(17, 12, 10, .88);   /* ink-900 at 88%: plates */
+  --panel: rgba(17, 12, 10, .96);   /* ink-900 at 96%: frames */
+  --trim: rgba(212, 168, 67, .62);  /* the brass line */
+  --gold: #D4A843;
+  --gold-bright: #F2D58A;
+  /* Action */
+  --red: #C02739;
+  --red-hover: #D2344A;
+  --red-down: #A31F30;
+  /* Text */
+  --text-strong: #FFFFFF;
+  --text: #F1EEE8;
+  --text-2: #BDB6AD;
+  --text-3: #A39C93;
+  /* The slip */
+  --paper: #F2E9D6;
+  --paper-2: #E2D4BA;
+  --paper-ink: #241B14;
+  --paper-ink-2: #574535;
+  --paper-rule: rgba(70, 50, 30, .35);
+  /* Type */
+  --display: "Big Shoulders Display", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ui: "Alegreya Sans", "Segoe UI", sans-serif;
+  --flavor: "Charis SIL", Georgia, serif;
+  --printed: "Barlow Condensed", "Alegreya Sans", sans-serif;
+  --shadow-free: 0 2px 2px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.9), 0 0 28px rgba(0,0,0,.65);
+  --gutter: clamp(16px, 4vw, 56px);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* The wood: planks across the page, a fine grain, and a seam every 180px. */
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 19px/1.45 var(--ui);
+  background-color: var(--wood);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='720' height='540'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.0025 0.16' numOctaves='3' seed='11'/><feColorMatrix values='0 0 0 0 0.09  0 0 0 0 0.045  0 0 0 0 0.02  1.1 0 0 0 -0.42'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>"),
+    repeating-linear-gradient(180deg, transparent 0 178px, rgba(26, 15, 9, .9) 178px 180px),
+    repeating-linear-gradient(180deg, rgba(255,255,255,.03) 0 180px, rgba(0,0,0,.14) 180px 360px, rgba(0,0,0,.04) 360px 540px, rgba(255,240,220,.05) 540px 720px);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--gold-bright); text-underline-offset: 3px; }
+a:hover { color: #fff; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+
+.skip { position: absolute; left: -999px; top: 8px; z-index: 10; padding: 10px 16px; background: var(--panel); border: 1px solid var(--trim); border-radius: 8px; color: var(--text); }
+.skip:focus { left: 8px; }
+
+/* ---------- Top bar ---------- */
+.top {
+  position: relative; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 22px var(--gutter);
+}
+.top .logo { display: block; height: 30px; width: auto; filter: drop-shadow(0 2px 6px rgba(0,0,0,.8)); }
+.top nav { display: flex; gap: 28px; }
+.top nav a { color: var(--text-2); text-decoration: none; font-weight: 500; font-size: 18px; text-shadow: var(--shadow-free); }
+.top nav a:hover { color: var(--text-strong); }
+
+/* ---------- The hero: one table, four seats, one of them yours ---------- */
+.hero {
+  position: relative;
+  margin-top: -74px;             /* the lamp reaches up under the top bar */
+  padding: 104px var(--gutter) 88px;
+  background:
+    radial-gradient(ellipse 58% 62% at 50% 56%, rgba(var(--lamp), .16) 0%, rgba(var(--lamp), .05) 42%, rgba(6,3,2,.55) 74%, rgba(6,3,2,.9) 100%);
+  text-align: center;
+  overflow: hidden;
+}
+#features { background: linear-gradient(180deg, rgba(6,3,2,.8) 0, rgba(6,3,2,.62) 320px); } /* picks up the hero's dark edge, then eases into the shade */
+.hero > * { position: relative; z-index: 1; }
+
+h1 {
+  margin: 0 auto;
+  font: 800 clamp(52px, 10vw, 132px)/.86 var(--display);
+  letter-spacing: .004em;
+  color: var(--text-strong);
+  text-shadow: var(--shadow-free);
+}
+.lede {
+  max-width: 34em; margin: 22px auto 0;
+  font-size: clamp(19px, 1.6vw, 22px); color: var(--text);
+  text-shadow: var(--shadow-free);
+}
+
+.table {
+  display: grid;
+  grid-template-columns: minmax(190px, 250px) minmax(0, 760px) minmax(190px, 250px);
+  grid-template-areas: ".    top   ." "left mat right" ".    you   .";
+  justify-content: center; align-items: center;
+  gap: 22px 28px;
+  margin: 52px auto 0;
+  max-width: 1320px;
+}
+.plate--top { grid-area: top; justify-self: center; }
+.plate--left { grid-area: left; justify-self: end; }
+.plate--right { grid-area: right; justify-self: start; }
+.table .mat { grid-area: mat; }
+.seat { grid-area: you; justify-self: center; }
+
+/* A player's plate, as in the game: a dark plate with a brass line, the sleeve color on the avatar, life on the right. */
+.plate {
+  display: flex; align-items: center; gap: 12px;
+  min-width: 220px; padding: 10px 14px 10px 10px;
+  background: var(--plate);
+  border: 1px solid var(--trim); border-radius: 12px;
+  box-shadow: 0 6px 14px rgba(0,0,0,.45);
+  text-align: left;
+}
+.avatar {
+  flex: none; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--sleeve); color: #17130A;
+  font: 800 23px/1 var(--display);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.3);
+}
+.who { display: grid; min-width: 0; flex: 1; }
+.who b { font-weight: 700; color: var(--text-strong); }
+.who small { font-size: 15px; line-height: 1.2; color: var(--text-2); }
+.life { font: 800 34px/1 var(--display); color: var(--text-strong); }
+
+/* The playmat at the center of the table holds the hero clip. */
+.mat {
+  position: relative;
+  padding: clamp(10px, 1.4vw, 18px);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 45%, var(--mat) 0%, var(--mat-edge) 100%);
+  box-shadow: 0 30px 70px rgba(0,0,0,.7), inset 0 0 0 1px rgba(143,168,255,.10), inset 0 0 0 6px rgba(0,0,0,.25);
+}
+
+/* Your seat: open, with the dashed edge the game uses for an open seat. */
+.seat {
+  width: min(100%, 520px);
+  padding: 22px 26px 20px;
+  border: 2px dashed rgba(207, 201, 194, .55);
+  border-radius: 16px;
+  background: rgba(17, 12, 10, .72);
+}
+.seat-label { margin: 0 0 14px; font: 800 30px/1 var(--display); color: var(--text-strong); }
+.seat-note { margin: 14px auto 0; max-width: 28em; font-size: 16px; line-height: 1.4; color: var(--text-2); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 15px 30px; border-radius: 10px;
+  font: 700 21px/1 var(--ui); text-decoration: none;
+  cursor: pointer;
+}
+.btn--red { background: var(--red); color: var(--text-strong); box-shadow: 0 6px 18px rgba(192, 39, 57, .35), inset 0 1px 0 rgba(255,255,255,.18); }
+.btn--red:hover { background: var(--red-hover); color: var(--text-strong); }
+.btn--red:active { background: var(--red-down); }
+.btn svg { width: 20px; height: 20px; }
+
+.flavor {
+  max-width: 30em; margin: 34px auto 0;
+  font: italic 400 19px/1.55 var(--flavor);
+  color: var(--text-2);
+  text-shadow: var(--shadow-free);
+}
+
+/* The page loads with the lamp coming up and the three players sitting down; your seat waits. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero { animation: lamp-up 1.4s ease-out both; }
+  .plate--top { animation: sit-top .7s cubic-bezier(.2,.7,.2,1) .45s both; }
+  .plate--left { animation: sit-left .7s cubic-bezier(.2,.7,.2,1) .6s both; }
+  .plate--right { animation: sit-right .7s cubic-bezier(.2,.7,.2,1) .75s both; }
+  .seat { animation: open-seat 1.6s ease-out 1.25s both; }
+}
+@keyframes lamp-up { from { background-color: rgba(6,3,2,.85); filter: brightness(.55); } to { background-color: transparent; filter: none; } }
+@keyframes sit-top { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: none; } }
+@keyframes sit-left { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+@keyframes sit-right { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+@keyframes open-seat { 0% { border-color: rgba(207,201,194,.2); box-shadow: none; } 45% { border-color: rgba(242,213,138,.9); box-shadow: 0 0 34px rgba(212,168,67,.35); } 100% { border-color: rgba(207,201,194,.55); box-shadow: none; } }
+
+/* ---------- Media slots (screenshots and clips) ---------- */
+.shot { position: relative; margin: 0; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #0a0806; }
+.shot > video, .shot > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot.has-media .ph { display: none; }
+.ph {
+  position: absolute; inset: 0;
+  display: grid; align-content: center; justify-items: center; gap: 8px;
+  padding: 24px; text-align: center;
+  border: 1px dashed rgba(212,168,67,.35); border-radius: inherit;
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.02) 0 14px, transparent 14px 28px);
+}
+.ph-n { font: 800 26px/1 var(--display); color: var(--gold); }
+.ph-t { max-width: 26em; font-size: 16px; color: var(--text-2); }
+.ph-f { font-size: 15px; color: var(--text-3); }
+
+/* A screenshot lies on the table in a dark frame with the brass line. */
+.frame {
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--trim); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+}
+
+/* ---------- Sections in the lamp's shade ---------- */
+.shaded {
+  position: relative;
+  padding: clamp(72px, 9vw, 120px) var(--gutter);
+  background: linear-gradient(rgba(6,3,2,.62), rgba(6,3,2,.62));
+}
+h2 {
+  margin: 0;
+  font: 800 clamp(44px, 5.4vw, 72px)/.92 var(--display);
+  color: var(--text-strong);
+  text-shadow: var(--shadow-free);
+}
+.section-lede { max-width: 32em; margin: 14px 0 0; color: var(--text-2); text-shadow: var(--shadow-free); }
+
+.features { display: grid; gap: clamp(64px, 8vw, 112px); max-width: 1240px; margin: 0 auto; }
+.feature {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(28px, 4vw, 64px); align-items: center;
+  /* each feature has its own small pool of lamp light */
+  background: radial-gradient(ellipse 48% 70% at 30% 50%, rgba(var(--lamp), .07), transparent 70%);
+}
+.feature:nth-of-type(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background-image: radial-gradient(ellipse 48% 70% at 70% 50%, rgba(var(--lamp), .07), transparent 70%); }
+.feature:nth-of-type(even) .frame { order: 2; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.feature h3 {
+  margin: 0;
+  font: 800 clamp(34px, 3.4vw, 46px)/.95 var(--display);
+  color: var(--text-strong);
+  text-shadow: var(--shadow-free);
+}
+.feature p { margin: 16px 0 0; max-width: 30em; text-shadow: var(--shadow-free); }
+
+/* ---------- How to start: the paper slip ---------- */
+.start { display: grid; justify-items: center; }
+.slip {
+  position: relative;
+  width: min(100%, 760px);
+  padding: 40px clamp(24px, 5vw, 56px) 36px;
+  color: var(--paper-ink);
+  background: linear-gradient(180deg, var(--paper), var(--paper-2));
+  border-radius: 4px;
+  box-shadow: 10px 14px 16px rgba(0,0,0,.55);
+  transform: rotate(-.8deg);
+}
+.slip h2 { color: var(--paper-ink); text-shadow: none; font-size: clamp(40px, 5vw, 62px); }
+.slip ol { list-style: none; counter-reset: step; margin: 22px 0 0; padding: 0; }
+.slip li {
+  counter-increment: step;
+  display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: baseline;
+  padding: 16px 0;
+  border-top: 2px dotted var(--paper-rule);
+}
+.slip li::before {
+  content: counter(step);
+  font: 700 40px/1 var(--printed); color: var(--red);
+}
+.slip li b { display: block; font: 700 25px/1.1 var(--printed); letter-spacing: .01em; }
+.slip li span { display: block; margin-top: 4px; color: var(--paper-ink-2); font-size: 18px; }
+.slip .after { margin: 6px 0 0; padding-top: 16px; border-top: 2px dotted var(--paper-rule); color: var(--paper-ink-2); font-size: 17px; }
+.slip a { color: var(--red); font-weight: 700; }
+.slip a:hover { color: var(--red-down); }
+.slip :focus-visible { outline-color: var(--red); }
+
+/* ---------- Questions ---------- */
+.faq { max-width: 860px; margin: 0 auto; }
+.faq-list { display: grid; gap: 12px; margin-top: 30px; }
+.faq details {
+  background: var(--plate);
+  border: 1px solid var(--trim); border-radius: 12px;
+  box-shadow: 0 6px 14px rgba(0,0,0,.45);
+}
+.faq summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 18px 22px; cursor: pointer; list-style: none;
+  font-weight: 700; font-size: 20px; color: var(--text-strong);
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: ""; flex: none; width: 10px; height: 10px;
+  border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold);
+  transform: rotate(45deg) translateY(-3px); transition: transform .2s ease;
+}
+.faq details[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.faq details p { margin: 0; padding: 0 22px 20px; color: var(--text-2); }
+@media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
+
+/* ---------- The table's edge ---------- */
+.edge {
+  padding: 56px var(--gutter) 64px;
+  background: linear-gradient(rgba(6,3,2,.82), rgba(6,3,2,.94));
+  border-top: 1px solid rgba(212,168,67,.25);
+  color: var(--text-3); font-size: 15px; line-height: 1.5;
+}
+.edge-inner { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr; gap: 28px 40px; align-items: start; }
+.edge img { width: 56px; height: 56px; }
+.edge p { margin: 0 0 10px; max-width: 70em; }
+.edge .made { color: var(--text-2); font-size: 17px; }
+.edge a { color: var(--text-2); }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1080px) {
+  .table { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "left top right" "mat mat mat" "you you you"; gap: 16px; }
+  .plate { min-width: 0; }
+  .plate--left, .plate--right, .plate--top { justify-self: stretch; }
+}
+@media (max-width: 860px) {
+  .feature, .feature:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); }
+  .feature:nth-of-type(even) .frame { order: 0; }
+  .edge-inner { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  body { font-size: 18px; }
+  .top nav { gap: 18px; }
+  .top nav a { font-size: 16px; }
+  .top .logo { height: 24px; }
+  .table { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "left" "right" "mat" "you"; }
+  .plate { padding: 8px 12px 8px 8px; }
+  .avatar { width: 38px; height: 38px; font-size: 20px; }
+  .life { font-size: 28px; }
+  .btn { width: 100%; }
+  .slip { transform: none; }
+}
+@media (max-width: 420px) { .top nav { display: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#start">Skip to how to start</a>
+
+<header class="top">
+  <a href="#" aria-label="Spellframe, top of the page"><img class="logo" src="assets/spellframe-logo-horizontal.svg" alt="Spellframe"></a>
+  <nav aria-label="On this page">
+    <a href="#features">The game</a>
+    <a href="#start">How to start</a>
+    <a href="#questions">Questions</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">Pull up a chair.</h1>
+    <p class="lede">Spellframe is four-player Commander for people at Epic. Bring your deck, find three friends or a bot or two, and play a game over lunch.</p>
+
+    <div class="table">
+      <div class="plate plate--top" style="--sleeve:#E8A07A">
+        <span class="avatar" aria-hidden="true">B</span>
+        <span class="who"><b>Bruno</b><small>Krenko, Mob Boss</small></span>
+        <span class="life" aria-label="31 life">31</span>
+      </div>
+      <div class="plate plate--left" style="--sleeve:#A8C25A">
+        <span class="avatar" aria-hidden="true">A</span>
+        <span class="who"><b>Ana</b><small>Atraxa, Praetors' Voice</small></span>
+        <span class="life" aria-label="40 life">40</span>
+      </div>
+      <div class="plate plate--right" style="--sleeve:#7FB2E5">
+        <span class="avatar" aria-hidden="true">C</span>
+        <span class="who"><b>Caio</b><small>Tatyova, Benthic Druid</small></span>
+        <span class="life" aria-label="38 life">38</span>
+      </div>
+
+      <div class="mat">
+        <figure class="shot" data-shot="01-table">
+          <div class="ph"><span class="ph-n">Shot 1</span><span class="ph-t">The whole table in the middle of a game, four players with cards out. A clip that loops.</span><span class="ph-f">media/01-table.mp4</span></div>
+        </figure>
+      </div>
+
+      <div class="seat" id="download">
+        <p class="seat-label">Your seat</p>
+        <a class="btn btn--red" href="http://DMTZNM4:7777/client/spellframe-launcher.zip">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M9 2h2v9.2l3.3-3.3 1.4 1.4L10 15 4.3 9.3l1.4-1.4L9 11.2V2zM3 16h14v2H3z"/></svg>
+          Download for Windows
+        </a>
+        <p class="seat-note">A small launcher for the office network or the VPN. It gets the game, about 500 MB, and keeps it up to date.</p>
+      </div>
+    </div>
+
+    <p class="flavor">The deck is shuffled and the dice are out. The fourth seat has your name on it.</p>
+  </section>
+
+  <section class="shaded" id="features" aria-labelledby="features-title">
+    <div class="features">
+      <h2 id="features-title" class="visually-hidden">The game</h2>
+
+      <article class="feature">
+        <div class="frame">
+          <figure class="shot" data-shot="02-stack">
+            <div class="ph"><span class="ph-n">Shot 2</span><span class="ph-t">Cast a spell, an opponent responds, and the stack resolves top to bottom.</span><span class="ph-f">media/02-stack.mp4</span></div>
+          </figure>
+        </div>
+        <div>
+          <h3>The rules take care of themselves</h3>
+          <p>A real rules engine runs the stack, triggers, combat and every state-based action. You make the choices and it does the bookkeeping. The game log says what happened and why.</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="frame">
+          <figure class="shot" data-shot="03-combat">
+            <div class="ph"><span class="ph-n">Shot 3</span><span class="ph-t">An attack on two players: the arrows, the damage landing, life going down.</span><span class="ph-f">media/03-combat.mp4</span></div>
+          </figure>
+        </div>
+        <div>
+          <h3>Combat you can feel</h3>
+          <p>Arrows glow from each attacker to the player it's swinging at. Damage lands with a jolt, and every life total counts down where the whole table can see it.</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="frame">
+          <figure class="shot" data-shot="04-import">
+            <div class="ph"><span class="ph-n">Shot 4</span><span class="ph-t">Paste a decklist into Import and watch the deck check out, with its bracket.</span><span class="ph-f">media/04-import.mp4</span></div>
+          </figure>
+        </div>
+        <div>
+          <h3>Bring the deck you already play</h3>
+          <p>Paste your list as text. Spellframe checks the commander, the color identity and the deck size, and works out its bracket so you know which tables it fits. Over 30,000 cards are in.</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="frame">
+          <figure class="shot" data-shot="05-lobby">
+            <div class="ph"><span class="ph-n">Shot 5</span><span class="ph-t">The lobby: a few tables waiting, one playing, and the bell.</span><span class="ph-f">media/05-lobby.png</span></div>
+          </figure>
+        </div>
+        <div>
+          <h3>A table at your power level</h3>
+          <p>Every table has a bracket from 1 to 5. The host picks legal cards only or anything goes, and paid or free mulligans. Ring the bell to open a table of your own.</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="frame">
+          <figure class="shot" data-shot="06-room">
+            <div class="ph"><span class="ph-n">Shot 6</span><span class="ph-t">A room with two people, two bots and someone watching, everyone ready.</span><span class="ph-f">media/06-room.png</span></div>
+          </figure>
+        </div>
+        <div>
+          <h3>Two friends and a bot is still a game</h3>
+          <p>Fill an empty seat with a bot and start now, or wait for a coworker to sit down. Anyone can watch a table, and people watching never see a hand.</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="frame">
+          <figure class="shot" data-shot="07-plates">
+            <div class="ph"><span class="ph-n">Shot 7</span><span class="ph-t">A player's plate up close, with commander damage and poison, and its hover panel open.</span><span class="ph-f">media/07-plates.png</span></div>
+          </figure>
+        </div>
+        <div>
+          <h3>Every number, kept for you</h3>
+          <p>Each player's plate shows life, commander damage from each opponent, poison, energy and the commander tax. Hover it to see where each one came from.</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="frame">
+          <figure class="shot" data-shot="08-achievements">
+            <div class="ph"><span class="ph-n">Shot 8</span><span class="ph-t">The Achievements panel with a few earned, then a trophy toast dropping in as one more is earned.</span><span class="ph-f">media/08-achievements.mp4</span></div>
+          </figure>
+        </div>
+        <div>
+          <h3>A trophy for every first</h3>
+          <p>51 achievements, from your first finished game to your fiftieth win. Each one shows how close you are, and a trophy drops in at the top of the screen the moment you earn it.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="shaded start" id="start" aria-labelledby="start-title">
+    <div class="slip">
+      <h2 id="start-title">How to start</h2>
+      <ol>
+        <li><div><b>Download Spellframe</b><span>Use the button at the top, or <a href="http://DMTZNM4:7777/client/spellframe-launcher.zip">download the launcher here</a>.</span></div></li>
+        <li><div><b>Unzip it and open Spellframe.bat</b><span>It installs the game in your user folder, puts Spellframe on your desktop and starts it.</span></div></li>
+        <li><div><b>Sit down at a table</b><span>Check the name the others will see, then join a table or ring the bell to start one.</span></div></li>
+      </ol>
+      <p class="after">Next time, open Spellframe from your desktop. It updates itself before it starts.</p>
+    </div>
+  </section>
+
+  <section class="shaded faq-wrap" id="questions" aria-labelledby="questions-title">
+    <div class="faq">
+      <h2 id="questions-title">Questions</h2>
+      <div class="faq-list">
+        <details>
+          <summary>Do I need an account?</summary>
+          <p>No. Spellframe signs you in with your Windows user, and you choose the name the other players see.</p>
+        </details>
+        <details>
+          <summary>Can I play from home?</summary>
+          <p>Yes, on the VPN.</p>
+        </details>
+        <details>
+          <summary>What do I need?</summary>
+          <p>A Windows PC with a mouse and keyboard, and internet access: card images come from Scryfall.</p>
+        </details>
+        <details>
+          <summary>How do updates work?</summary>
+          <p>Open Spellframe from your desktop and it checks for a new version first. When a new version needs everyone on it, an older game says so and won't join until it's updated.</p>
+        </details>
+        <details>
+          <summary>I found a bug. Who do I tell?</summary>
+          <p>Message Yuri on Slack with what you did and what happened. A screenshot helps.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="edge">
+  <div class="edge-inner">
+    <img src="assets/spellframe-icon.svg" alt="" width="56" height="56">
+    <div>
+      <p class="made">Spellframe is a game jam project made at Epic, for people at Epic. It isn't sold or shared outside the company.</p>
+      <p>Card data and images: <a href="https://scryfall.com">Scryfall</a>. Rules engine: <a href="https://github.com/Card-Forge/forge">Forge</a> (GPL-3.0). Brackets: <a href="https://commanderspellbook.com">Commander Spellbook</a>. Fonts: Big Shoulders Display, Alegreya Sans, Charis SIL and Barlow Condensed (SIL Open Font License).</p>
+      <p>Spellframe is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. &copy;Wizards of the Coast LLC.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Each media slot finds its own file in media/: a clip (mp4, webm) first, then a picture.
+  // Drop a file with the slot's name in that folder and it shows up; until then the slot says what to capture.
+  var VIDEO = ["mp4", "webm"];
+  var IMAGE = ["webp", "png", "jpg", "gif"];
+
+  var playing = typeof IntersectionObserver === "function" ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
+    });
+  }, { threshold: 0.25 }) : null;
+
+  function show(slot, el) {
+    slot.insertBefore(el, slot.firstChild);
+    slot.classList.add("has-media");
+  }
+
+  function tryImage(slot, name, i) {
+    if (i >= IMAGE.length) return;
+    var img = new Image();
+    img.alt = slot.querySelector(".ph-t") ? slot.querySelector(".ph-t").textContent : "";
+    img.decoding = "async";
+    img.onload = function () { show(slot, img); };
+    img.onerror = function () { tryImage(slot, name, i + 1); };
+    img.src = "media/" + name + "." + IMAGE[i];
+  }
+
+  function tryVideo(slot, name, i) {
+    if (i >= VIDEO.length) { tryImage(slot, name, 0); return; }
+    var v = document.createElement("video");
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+    v.setAttribute("aria-label", slot.querySelector(".ph-t") ? slot.querySelector(".ph-t").textContent : "");
+    if (reduceMotion) { v.controls = true; }
+    v.addEventListener("loadeddata", function () {
+      show(slot, v);
+      if (!reduceMotion) { if (playing) playing.observe(v); else v.play().catch(function () {}); }
+    }, { once: true });
+    v.addEventListener("error", function () { tryVideo(slot, name, i + 1); }, { once: true });
+    v.src = "media/" + name + "." + VIDEO[i];
+  }
+
+  document.querySelectorAll("[data-shot]").forEach(function (slot) { tryVideo(slot, slot.getAttribute("data-shot"), 0); });
+})();
+</script>
+</body>
+</html>
