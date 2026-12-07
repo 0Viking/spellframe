@@ -5,7 +5,7 @@ Drop the page's shots here, named exactly:
 03-combat        clip   attacks on two players, damage, life going down
 04-import        clip   paste a decklist, the deck validates with its bracket
 05-lobby         still  the lobby with a few tables and the bell
-06-room          still  a room with people, bots and a watcher, all ready
+06-room          still  a room with you and bots in the empty seats, all ready
 07-plates        still  a player's plate up close, hover panel open
 08-achievements  clip   the Achievements panel, then a trophy toast as one is earned
 
