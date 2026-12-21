@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spellframe</title>
-<meta name="description" content="Four-player Commander for people at Epic. Download the game and join a table.">
+<meta name="description" content="Four-player Commander with your friends. Download the game and join a table.">
 <link rel="icon" type="image/svg+xml" href="assets/spellframe-icon.svg">
 <style>
 /* Spellframe download page. The look is the game's own "Table" (Design/UI/UI Design System.md):
@@ -173,7 +173,6 @@ h1 {
 }
 .seat-label { margin: 0 0 14px; font: 800 30px/1 var(--display); color: var(--text-strong); }
 .seat-note { margin: 14px auto 0; max-width: 28em; font-size: 16px; line-height: 1.4; color: var(--text-2); }
-.seat-home { margin-top: 10px; font-size: 15px; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -370,7 +369,7 @@ h2 {
 <main>
   <section class="hero" aria-labelledby="hero-title">
     <h1 id="hero-title">Pull up a chair.</h1>
-    <p class="lede">Spellframe is four-player Commander for people at Epic. Bring your deck, find three friends or add one or more bots, and play a game on lunch break or after work.</p>
+    <p class="lede">Spellframe is four-player Commander. Bring your deck, find three friends or add one or more bots, and play a game whenever you have an evening free.</p>
 
     <div class="table">
       <div class="plate plate--top" style="--sleeve:#E8A07A">
@@ -397,12 +396,11 @@ h2 {
 
       <div class="seat" id="download">
         <p class="seat-label">Your seat</p>
-        <a class="btn btn--red" href="https://github.com/0Viking/spellframe/releases/latest/download/spellframe-launcher.zip">
+        <a class="btn btn--red" href="https://github.com/0Viking/spellframe/releases/download/home/spellframe-home-launcher.zip">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M9 2h2v9.2l3.3-3.3 1.4 1.4L10 15 4.3 9.3l1.4-1.4L9 11.2V2zM3 16h14v2H3z"/></svg>
           Download for Windows
         </a>
-        <p class="seat-note">A small launcher for the office network or Epic's Twingate VPN. It gets the game, about 600 MB, and keeps it up to date.</p>
-        <p class="seat-note seat-home">Playing at Yuri's home server? <a href="https://github.com/0Viking/spellframe/releases/download/home/spellframe-home-launcher.zip">Get the home version</a>. It installs Tailscale if your PC doesn't have it, opens Yuri's invite for you to accept, then downloads the game.</p>
+        <p class="seat-note">A small launcher for Yuri's server. It installs Tailscale if your PC doesn't have it, gets the game, about 650 MB, and keeps it up to date.</p>
       </div>
     </div>
 
@@ -469,7 +467,7 @@ h2 {
         </div>
         <div>
           <h3>Play with bots when your friends are not available</h3>
-          <p>Fill an empty seat with a bot and start now, or wait for a coworker to sit down.</p>
+          <p>Fill an empty seat with a bot and start now, or wait for a friend to sit down.</p>
         </div>
       </article>
 
@@ -503,11 +501,12 @@ h2 {
     <div class="slip">
       <h2 id="start-title">How to start</h2>
       <ol>
-        <li><div><b>Download Spellframe</b><span>Use the button at the top, or <a href="https://github.com/0Viking/spellframe/releases/latest/download/spellframe-launcher.zip">download the launcher here</a>.</span></div></li>
-        <li><div><b>Unzip it and open Spellframe.bat</b><span>It installs the game in your user folder, puts Spellframe on your desktop and starts it.</span></div></li>
+        <li><div><b>Accept Yuri's invite</b><span>Open the invite link Yuri sent you, sign in to Tailscale with a Google, Microsoft, GitHub or Apple account, and click Accept.</span></div></li>
+        <li><div><b>Download Spellframe</b><span>Use the button at the top, or <a href="https://github.com/0Viking/spellframe/releases/download/home/spellframe-home-launcher.zip">download the launcher here</a>. You need a personal Windows PC: work and school PCs can't install Tailscale.</span></div></li>
+        <li><div><b>Unzip it and open Spellframe.bat</b><span>If Tailscale isn't on your PC, it offers to install it: sign in with the same account as in step 1. Then it downloads the game, puts Spellframe (Home) on your desktop and starts it.</span></div></li>
         <li><div><b>Sit down at a table</b><span>Check the name the others will see, then join a table or ring the bell to start one.</span></div></li>
       </ol>
-      <p class="after">Next time, open Spellframe from your desktop. It updates itself before it starts.</p>
+      <p class="after">Next time, open Spellframe (Home) from your desktop, with Tailscale on. It updates itself before it starts.</p>
     </div>
   </section>
 
@@ -517,11 +516,11 @@ h2 {
       <div class="faq-list">
         <details>
           <summary>Do I need an account?</summary>
-          <p>No. Spellframe signs you in with your Windows user, and you choose the name the other players see.</p>
+          <p>Only the free Tailscale account you accept Yuri's invite with. Spellframe signs you in with it, and you choose the name the other players see.</p>
         </details>
         <details>
-          <summary>Can I play from home?</summary>
-          <p>Yes, but you need to be connected to Epic's Twingate VPN.</p>
+          <summary>Where can I play from?</summary>
+          <p>Any personal Windows PC with internet and Tailscale on. The game runs on Yuri's server, so it's there while his PC is on.</p>
         </details>
         <details>
           <summary>How do updates work?</summary>
@@ -540,7 +539,7 @@ h2 {
   <div class="edge-inner">
     <img src="assets/spellframe-icon.svg" alt="" width="56" height="56">
     <div>
-      <p class="made">Spellframe is a game jam project made at Epic, for people at Epic. It isn't sold or shared outside the company.</p>
+      <p class="made">Spellframe is a fan-made project to play Commander with friends. It isn't sold.</p>
       <p>Card data and images: <a href="https://scryfall.com">Scryfall</a>. Rules engine: <a href="https://github.com/Card-Forge/forge">Forge</a> (GPL-3.0). Brackets: <a href="https://commanderspellbook.com">Commander Spellbook</a>. Fonts: Big Shoulders Display, Alegreya Sans, Charis SIL and Barlow Condensed (SIL Open Font License).</p>
       <p>Spellframe is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. &copy;Wizards of the Coast LLC.</p>
     </div>
